@@ -198,10 +198,12 @@ export const errorsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>getDerivedStateFromError</code> and <code>componentDidCatch</code>{" "}
-            run when a child throws during render. Function components still cannot
-            be error boundaries. This one is a class, and the fallback replaces the
-            child that threw.
+            <code>getDerivedStateFromError</code> is a static method. React calls it
+            with the error while rendering, and the object it returns becomes state.
+            That state is what replaces the child with the fallback.{" "}
+            <code>componentDidCatch</code> takes that same error and runs after, which
+            is where this boundary logs it. Function components still cannot be error
+            boundaries. This one is a class.
           </p>
           <p>
             Press the button. The child throws on the next render. The boundary shows

@@ -287,7 +287,9 @@ export const keysLesson: Lesson = {
       explanation: (
         <>
           <p>
-            Each row is its own component with its own text state.{" "}
+            Each row is its own component with its own text state. <code>key</code>{" "}
+            is a prop React reads on the element and does not pass into the
+            component. It takes a value that stays the same for that row.{" "}
             <code>key={"row.id"}</code> tells React that Alpha is still Alpha after
             the reverse. React reuses that component, so the letters you typed stay
             with that name and that color.
@@ -310,10 +312,11 @@ export const keysLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>key={"index"}</code> tells React that the first slot is the
-            identity, not Alpha. Reverse the list. React reuses the component
-            instances in slot order, passes them new names and colors, and leaves
-            their state alone.
+            <code>key</code> is a prop React reads on the element and does not pass
+            into the component. <code>key={"index"}</code> tells React that the first
+            slot is the identity, not Alpha. Reverse the list. React reuses the
+            component instances in slot order, passes them new names and colors, and
+            leaves their state alone.
           </p>
           <p>
             The labels swap. The text stays in the slot. That is the bug index keys
@@ -329,9 +332,10 @@ export const keysLesson: Lesson = {
         explanation: (
           <>
             <p>
-              <code>key={"row.id"}</code> tells React that Alpha is still Alpha after
-              the reverse. React reuses that component, so the letters you typed stay
-              with that name.
+              <code>key</code> takes a stable id for the row and is not passed into
+              the component. <code>key={"row.id"}</code> tells React that Alpha is
+              still Alpha after the reverse. React reuses that component, so the
+              letters you typed stay with that name.
             </p>
             <p>
               The broken version keyed the slot. The text stayed in the slot while the
@@ -351,9 +355,12 @@ export const keysLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <JsApi name="Math.random()" n={1}>{"key={Math.random()}"}</JsApi> is a new identity every time this
-            parent renders. React treats every row as brand new. It unmounts the old
-            inputs and mounts new ones, and the text is gone.
+            <code>key</code> is a prop React reads on the element and does not pass
+            into the component. It takes a value that should stay the same for that
+            row. <JsApi name="Math.random()" n={1}>{"key={Math.random()}"}</JsApi> is
+            a new identity every time this parent renders. React treats every row as
+            brand new. It unmounts the old inputs and mounts new ones, and the text
+            is gone.
           </p>
           <p>
             Changing times viewed only updates a counter. The order does not change,
@@ -370,6 +377,7 @@ export const keysLesson: Lesson = {
         explanation: (
           <>
             <p>
+              <code>key</code> takes a stable id for the row.{" "}
               <code>key={"row.id"}</code> is the same value on the next parent render.
               React reuses the inputs. Change times viewed and the text you typed is
               still there.

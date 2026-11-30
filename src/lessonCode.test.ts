@@ -28,6 +28,10 @@ const keeps: Record<string, Record<string, { broken: string[]; fixed?: string[] 
   },
   memo: {
     stable: { broken: ["const Row = memo(", "useCallback("] },
+    action: {
+      broken: ["useCallback(", "}, []);", "useEffect("],
+      fixed: ["useCallback(", "}, [archive]);", "useEffect("],
+    },
     inline: { broken: ["const Row = memo("], fixed: ["const Row = memo(", "useCallback("] },
     bare: { broken: ["function Row("], fixed: ["const Row = memo(", "useCallback("] },
     usememo: { broken: ["cities.filter"], fixed: ["useMemo("] },
@@ -55,7 +59,7 @@ const keeps: Record<string, Record<string, { broken: string[]; fixed?: string[] 
   hooks: {
     custom: { broken: ["function useToggle", "function useSeconds"] },
     two: { broken: ["useToggle"] },
-    conditional: { broken: ["if (extra)", "useState(0)"], fixed: ["useState(false)", "useState(0)"] },
+    conditional: { broken: ["if (!enabled)", "useState(0)"], fixed: ["useState(0)", "if (!enabled)"] },
   },
   split: {
     split: { broken: ["lazy(", "Suspense"] },

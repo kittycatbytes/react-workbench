@@ -313,8 +313,11 @@ export const stateLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>count</code> is a const from this render. Clicking does not change it.
-            It asks React to render again with the next number.
+            <code>useState</code> takes the initial value and returns the value for
+            this render plus a setter. The setter takes the next value, or a function
+            that React calls with the latest value. <code>count</code> is a const from
+            this render. Clicking does not change it. It asks React to render again
+            with the next number.
           </p>
           <p>
             The delayed button closes over nothing from this render.{" "}
@@ -335,8 +338,11 @@ export const stateLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The click handler reads <code>count</code> from the render that created it.
-            The timer keeps that number.
+            <code>useState</code> takes the initial value and returns the value for
+            this render plus a setter. The setter takes the next value, or a function
+            that React calls with the latest value. The click handler reads{" "}
+            <code>count</code> from the render that created it and passes that next
+            value. The timer keeps that number.
           </p>
           <p>
             Click three times while the stage still shows 0. Three timers each call{" "}
@@ -356,9 +362,10 @@ export const stateLesson: Lesson = {
         explanation: (
           <>
             <p>
-              The timer calls <code>{"setCount((value) => value + 1)"}</code>. It does
-              not read <code>count</code> from the click. When it fires, React passes
-              it the latest count and returns the next one.
+              The setter takes a function when the next value depends on the latest
+              one. The timer calls <code>{"setCount((value) => value + 1)"}</code>.
+              It does not read <code>count</code> from the click. When it fires,
+              React passes it the latest count and returns the next one.
             </p>
             <p>
               Click three times while the stage still shows 0. The three updates chain.
@@ -378,10 +385,11 @@ export const stateLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>profile</code> is the object from the last render.{" "}
-            <code>profile.name = "Grace"</code> edits that object and does not ask for
-            a new render. Memory says Grace, in red, on that click. The screen keeps
-            painting Ada.
+            <code>useState</code> takes the initial value and returns the value for
+            this render plus a setter. The setter takes the next value.{" "}
+            <code>profile.name = "Grace"</code> edits the object from the last render
+            and never calls the setter, so it does not ask for a new render. Memory
+            says Grace, in red, on that click. The screen keeps painting Ada.
           </p>
           <p>
             Increasing times opened calls <code>setOpened</code>. React renders again, reads{" "}
@@ -423,9 +431,11 @@ export const stateLesson: Lesson = {
       explanation: (
         <>
           <p>
-            All three <code>setCount(count + 1)</code> lines read the same{" "}
-            <code>count</code>. If the stage shows 4, each line schedules 5. React
-            renders once and keeps the last update, so the stage moves by one.
+            <code>useState</code>'s setter takes the next value, or a function that
+            receives the result of the previous update. All three{" "}
+            <code>setCount(count + 1)</code> lines pass the next value, read from the
+            same <code>count</code>. If the stage shows 4, each line schedules 5.
+            React renders once and keeps the last update, so the stage moves by one.
           </p>
           <p>
             The chained button is a different kind of update. Each function receives

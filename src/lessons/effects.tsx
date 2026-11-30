@@ -624,9 +624,13 @@ export const effectsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The effect runs after the ticker paints. It starts one interval and returns
-            a cleanup function. That cleanup is the unmount step for this effect: it
-            runs when the ticker leaves the stage, and it clears the interval.
+            <code>useEffect</code> takes a function that runs after paint, and a list
+            of the values from this render that the function reads. The function may
+            return a cleanup. React runs that cleanup before the effect runs again,
+            and when the component unmounts. The list has to name every value the
+            function reads off the component. This one lists <code>onLog</code>. The
+            effect starts one interval and returns a cleanup that clears it. That
+            cleanup runs when the ticker leaves the stage.
           </p>
           <p>
             Unmount the ticker. The log should say unsubscribed, and then go quiet.
@@ -650,13 +654,15 @@ export const effectsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            This clock is a class component. <code>componentDidMount</code> starts the
-            interval after the first render. <code>componentWillUnmount</code> clears
-            it when the clock leaves the stage.
+            This clock is a class component. React calls{" "}
+            <code>componentDidMount</code> with no arguments after the first render,
+            and <code>componentWillUnmount</code> with no arguments before the clock
+            leaves the stage. Mount starts the interval. Unmount clears it.
           </p>
           <p>
-            Bump the seed. <code>componentDidUpdate</code> runs because the props
-            changed, and the log says so. The interval also calls <code>setState</code>{" "}
+            <code>componentDidUpdate</code> takes the previous props. React calls it
+            after a later render. Bump the seed and the log says so, because{" "}
+            <code>seed</code> changed. The interval also calls <code>setState</code>{" "}
             every second, which updates the class too, but the log ignores those. It
             only records a seed change. Otherwise the log would fill with ticks.
           </p>
@@ -677,9 +683,11 @@ export const effectsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The effect copies <code>count</code> into <code>captured</code>, and its
-            dependency list is empty. React runs it after the first paint and never
-            again.
+            <code>useEffect</code> takes a function that runs after paint, and a list
+            of the values from this render that the function reads. An empty list is
+            a promise that the function reads nothing that changes, so React runs it
+            after the first paint and never again. This effect copies{" "}
+            <code>count</code> into <code>captured</code>, and its list is empty.
           </p>
           <p>
             Increment the live count. That state lives in the component, so the live
@@ -701,9 +709,10 @@ export const effectsLesson: Lesson = {
         explanation: (
           <>
             <p>
-              <code>count</code> is in the dependency list. Increment it and React runs
-              the effect again, after that render. The captured number moves with the
-              live one.
+              <code>useEffect</code> takes the function and a list of the values that
+              function reads. <code>count</code> is in that list. Increment it and
+              React runs the effect again, after that render. The captured number
+              moves with the live one.
             </p>
             <p>
               The empty list was the bug. It promised the effect did not read anything
@@ -724,7 +733,9 @@ export const effectsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            This effect starts an interval and returns nothing. Unmounting the ticker
+            <code>useEffect</code> takes a function that runs after paint, and a list
+            of the values that function reads. The function may return a cleanup.
+            This one starts an interval and returns nothing. Unmounting the ticker
             removes it from the screen and leaves the timer alone. Ticks keep arriving
             in the log, which lives in the parent.
           </p>
@@ -774,10 +785,10 @@ export const effectsLesson: Lesson = {
             how many times the function actually ran.
           </p>
           <p>
-            In development, React renders a component inside <code>StrictMode</code>,
-            discards that pass, and renders it again. The first paint shows 2 inside
-            and 1 outside. Press Render again. The parent renders once. The outside
-            number adds 1. The inside number adds 2.
+            <code>StrictMode</code> takes the children to check. In development, React
+            renders a component inside it, discards that pass, and renders it again.
+            The first paint shows 2 inside and 1 outside. Press Render again. The
+            parent renders once. The outside number adds 1. The inside number adds 2.
           </p>
           <p>
             The discarded pass does not keep state. It does re-run the function, so a
@@ -795,10 +806,11 @@ export const effectsLesson: Lesson = {
         explanation: (
           <>
             <p>
-              The probes only display a number the parent computed once. They do not
-              add to anything while rendering. <code>StrictMode</code> still renders
+              <code>StrictMode</code> takes the children to check. It still renders
               the inside probe twice in development and still throws the first pass
-              away. Both passes read the same count, so the numbers match.
+              away. The probes only display a number the parent computed once. They
+              do not add to anything while rendering. Both passes read the same
+              count, so the numbers match.
             </p>
             <p>
               Press Render again. The parent renders once, and both numbers go up by
@@ -821,11 +833,14 @@ export const effectsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>useLayoutEffect</code> runs after React updates the DOM and before
-            the browser paints. Load older notes inserts rows above the one you are
-            reading. The scroll position is still the old number, so that note would
-            slide out of the window. The layout effect adds the height of the new
-            rows to <JsApi name="scrollTop" n={1} /> before paint, and the marked note stays
+            <code>useLayoutEffect</code> takes the same two arguments as{" "}
+            <code>useEffect</code>: a function, and a list of the values from this
+            render that the function reads. React runs the function after it updates
+            the DOM and before the browser paints. This list is <code>notes</code>.
+            Load older notes inserts rows above the one you are reading. The scroll
+            position is still the old number, so that note would slide out of the
+            window. The layout effect adds the height of the new rows to{" "}
+            <JsApi name="scrollTop" n={1} /> before paint, and the marked note stays
             where it was.
           </p>
           <p>
@@ -847,10 +862,11 @@ export const effectsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>useEffect</code> runs after the browser paints. The list is drawn
-            first with the old scroll position, so the marked note leaves the window.
-            This stage holds that frame so you can see it. The effect then applies
-            the same correction, and the note comes back.
+            <code>useEffect</code> takes the same two arguments, a function and a
+            dependency list, and runs the function after the browser paints. The list
+            is drawn first with the old scroll position, so the marked note leaves
+            the window. This stage holds that frame so you can see it. The effect
+            then applies the same correction, and the note comes back.
           </p>
           <p>
             In an app that round trip is a single paint, and a single paint is enough

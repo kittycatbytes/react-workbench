@@ -413,6 +413,21 @@ button { cursor: pointer; }
   border-color: var(--line);
 }
 
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.35rem 0.65rem;
+  border: 1px dashed var(--line);
+  background: white;
+  color: var(--ink);
+}
+
+.choice input {
+  margin: 0;
+  accent-color: var(--ink);
+}
+
 .stage input[type="text"],
 .stage input:not([type]) {
   font: inherit;
@@ -642,6 +657,8 @@ button { cursor: pointer; }
 
 .caught-message {
   margin: 0 0 12px;
+  color: var(--copper);
+  font-weight: 650;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

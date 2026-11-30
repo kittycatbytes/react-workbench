@@ -212,15 +212,18 @@ export const formsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>value</code> means the input shows React state, and nothing else.{" "}
-            <code>onChange</code> writes the DOM event back into state. React renders,
-            and the input shows the new state. That round trip is why the character
-            count and the render mark move on every keystroke.
+            <code>value</code> and <code>onChange</code> are the two props of a
+            controlled input. <code>value</code> is the string React writes into the
+            field. <code>onChange</code> is the function React calls with the DOM
+            event, and that function writes the next string into state. React
+            renders, and the input shows the new state. That round trip is why the
+            character count and the render mark move on every keystroke.
           </p>
           <p>
-            <code>useId</code> makes the id the label points at. You do not invent a
-            string, and two copies of this field on one page will not collide. The id
-            stays for the life of the component.
+            <code>useId</code> takes no arguments and returns a string. The string
+            stays for the life of this component, and a second copy of the field gets
+            a different one, so you do not invent an id and the two labels do not
+            collide.
           </p>
         </>
       ),
@@ -235,9 +238,9 @@ export const formsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>defaultValue</code> sets the input once, when it mounts. After that
-            the DOM keeps the text. Typing does not call setState, so the render mark
-            stays still.
+            <code>defaultValue</code> takes the string React writes once, when the
+            input mounts. After that the DOM keeps the text. Typing does not call
+            setState, so the render mark stays still.
           </p>
           <p>
             Read value looks at <code>ref.current.value</code> and copies it into{" "}
@@ -261,9 +264,12 @@ export const formsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>value</code> is set and there is no <code>onChange</code>. The input
-            can only show that string. A keystroke changes the DOM, then React writes
-            the string back.
+            <code>value</code> takes the string React writes into the field on every
+            render. <code>onChange</code> takes the function React calls with the DOM
+            event, which is where the next string gets written into state. This field
+            sets <code>value</code> and has no <code>onChange</code>. The input can
+            only show that string. A keystroke changes the DOM, then React writes the
+            string back.
           </p>
           <p>
             React logs a warning, and this stage repeats the first line of it under
@@ -279,9 +285,9 @@ export const formsLesson: Lesson = {
         explanation: (
           <>
             <p>
-              <code>value</code> still comes from state. <code>onChange</code> writes
-              the next string with <code>setName</code>. A keystroke renders, and the
-              input shows what you typed.
+              <code>value</code> takes the string from state. <code>onChange</code>{" "}
+              takes the event and writes the next string with <code>setName</code>.
+              A keystroke renders, and the input shows what you typed.
             </p>
             <p>
               The broken field had a <code>value</code> and nowhere for the keystroke
@@ -302,10 +308,13 @@ export const formsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The input starts with <code>defaultValue</code> and no <code>value</code>.
-            That is uncontrolled, so the DOM owns the text and typing does not render.
+            <code>defaultValue</code> takes the string React writes once, on mount.
+            The input starts with that and no <code>value</code>. That is
+            uncontrolled, so the DOM owns the text and typing does not render.
           </p>
           <p>
+            <code>value</code> takes the string React writes on every render, and{" "}
+            <code>onChange</code> takes the function that writes the next string.
             Make it controlled calls <code>setName("now controlled")</code>. The next
             render passes a string in <code>value</code>, and the input is controlled
             for the rest of its life. The text you typed is replaced by that state.

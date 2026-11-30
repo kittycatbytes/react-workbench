@@ -171,17 +171,23 @@ export const transitionLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The input's value is urgent. <code>setText</code> runs outside the
-            transition, so the keystroke can paint immediately.{" "}
+            <code>useTransition</code> takes no arguments and returns{" "}
+            <code>pending</code> plus <code>startTransition</code>.{" "}
+            <code>startTransition</code> takes a function. State updates inside that
+            function are the ones that can wait, and <code>pending</code> is true
+            while they do. The input's value is urgent. <code>setText</code> runs
+            outside the transition, so the keystroke can paint immediately.{" "}
             <code>startTransition</code> marks the list update as work that can wait.
             React keeps the previous list on screen, sets <code>pending</code>, and
             renders the slow list when it can.
           </p>
           <p>
             <code>SlowList</code> stalls for 40ms on purpose, and it is wrapped in{" "}
-            <code>memo</code>. The urgent render does not change <code>query</code>,
-            so the stall does not run in that render. The input should stay with your
-            typing. The pending line is how you see the list lag.
+            <code>memo</code>. <code>memo</code> takes a component and skips
+            rendering when its props match. The urgent render does not change{" "}
+            <code>query</code>, so the stall does not run in that render. The input
+            should stay with your typing. The pending line is how you see the list
+            lag.
           </p>
         </>
       ),
@@ -201,8 +207,10 @@ export const transitionLesson: Lesson = {
             input waits on the list.
           </p>
           <p>
-            This is the behavior <code>useTransition</code> is for. Keep the urgent
-            paint small, and let the heavy child lag behind it.
+            This is the behavior <code>useTransition</code> is for.{" "}
+            <code>useTransition</code> takes no arguments and returns a pending flag
+            plus <code>startTransition</code>, which takes the update that can wait.
+            Keep the urgent paint small, and let the heavy child lag behind it.
           </p>
         </>
       ),
@@ -217,10 +225,11 @@ export const transitionLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>useDeferredValue</code> takes the urgent text and returns a lagging
-            copy. The input renders with <code>text</code>. The list renders with{" "}
-            <code>deferred</code>. When they differ, the pending line says the list
-            is behind.
+            <code>useDeferredValue</code> takes one argument, the urgent value, and
+            returns a copy that may lag behind it. React decides when the copy
+            catches up. The input renders with <code>text</code>. The list renders
+            with <code>deferred</code>. When they differ, the pending line says the
+            list is behind.
           </p>
           <p>
             You did not write a second <code>setState</code>. React schedules the

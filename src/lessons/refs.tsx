@@ -187,9 +187,13 @@ export const refsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The focus button writes to <code>inputRef.current</code> and calls{" "}
-            <JsApi name="focus()" n={1} />. That touches the DOM node. It does not
-            call a setState, so the render mark stays put.
+            <code>useRef</code> takes an initial value and returns an object with a{" "}
+            <code>current</code> property. Writing <code>current</code> does not ask
+            React to render. Put the ref on an element and React sets{" "}
+            <code>current</code> to that DOM node. The focus button writes to{" "}
+            <code>inputRef.current</code> and calls <JsApi name="focus()" n={1} />.
+            That touches the DOM node. It does not call a setState, so the render
+            mark stays put.
           </p>
           <p>
             Track a click increments <code>clicks.current</code>. A ref is a box that
@@ -210,8 +214,10 @@ export const refsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            Same clicks, stored with <code>useState</code>. Every click schedules a
-            render, the number on screen moves, and the render mark climbs.
+            Same clicks, stored with <code>useState</code>. <code>useState</code>{" "}
+            takes the initial value and returns the value for this render plus a
+            setter. The setter asks React to render. Every click schedules a render,
+            the number on screen moves, and the render mark climbs.
           </p>
           <p>
             Use state when the screen needs the new value. Use a ref when you need to
@@ -231,8 +237,10 @@ export const refsLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The paragraph reads <code>clicks.current</code> while rendering. Track a
-            click changes the ref and turns Ref holds red. React has no reason to
+            The paragraph reads <code>clicks.current</code> while rendering.{" "}
+            <code>useRef</code> takes an initial value and returns an object whose{" "}
+            <code>current</code> you can write without asking React to render. Track
+            a click changes the ref and turns Ref holds red. React has no reason to
             render, so the painted number stays put.
           </p>
           <p>

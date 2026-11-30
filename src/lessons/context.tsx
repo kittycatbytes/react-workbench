@@ -314,8 +314,9 @@ export const contextLesson: Lesson = {
       explanation: (
         <>
           <p>
-            Deep still calls <code>useContext</code>. Middle is the same component,
-            with no props. The only change is the provider value.{" "}
+            <code>useContext</code> takes a context and returns the <code>value</code>{" "}
+            from the nearest provider of that context. Deep still calls it. Middle is
+            the same component, with no props. The only change is the provider value.{" "}
             <code>{"value={{ artist }}"}</code> creates a new object on every render.
             Change appointments booked. The artist string is the same, and the object
             is not, so Deep renders again and prints that it read the artist again.
@@ -335,13 +336,18 @@ export const contextLesson: Lesson = {
         explanation: (
           <>
             <p>
-              The provider value is <code>{"{ artist }"}</code> stored with{" "}
-              <code>useMemo</code>, so the object changes only when <code>artist</code>{" "}
-              changes. Deep calls <code>useContext</code>. Middle does not, and it is
-              wrapped in <code>memo</code> with no changing props.{" "}
-              <code>{"<Middle />"}</code> is written on one line because the parent
-              passes nothing into it. The function above that tag is the body: the
-              Middle label, the line that this layer does not see the artist, and Deep.
+              <code>useMemo</code> takes a function that returns the value to keep,
+              and a list of the values from this render that the function reads.
+              React calls that function again only when one of those values changes.
+              The provider value is <code>{"{ artist }"}</code> stored that way, so
+              the object changes only when <code>artist</code> changes.{" "}
+              <code>useContext</code> takes a context and returns the nearest
+              provider's <code>value</code>. Deep calls it. Middle does not, and it
+              is wrapped in <code>memo</code>, which takes a component and skips
+              rendering when its props match. <code>{"<Middle />"}</code> is written
+              on one line because the parent passes nothing into it. The function
+              above that tag is the body: the Middle label, the line that this layer
+              does not see the artist, and Deep.
             </p>
             <p>
               Swap the artist. The provider renders, Middle's mark stays, and Deep's
@@ -368,13 +374,16 @@ export const contextLesson: Lesson = {
       explanation: (
         <>
           <p>
-            This is the same tree as the first scenario, without{" "}
-            <code>{"<DeskContext.Provider>"}</code>. The buttons still update parent
-            state. Deep still calls <code>useContext</code>, and that read returns the
-            default passed to <code>createContext</code>, <code>{"{ artist: \"no provider\" }"}</code>.
-            Swap the artist. The button name changes and the parent render mark climbs.
-            Deep keeps painting "no provider", and its mark stays, because no provider
-            is above it to pass the new name.
+            <code>createContext</code> takes the default value.{" "}
+            <code>useContext</code> takes that context and returns the default when
+            no provider is above the component that calls it. This is the same tree
+            as the first scenario, without <code>{"<DeskContext.Provider>"}</code>.
+            The buttons still update parent state. Deep still calls{" "}
+            <code>useContext</code>, and that read returns the default,{" "}
+            <code>{"{ artist: \"no provider\" }"}</code>. Swap the artist. The button
+            name changes and the parent render mark climbs. Deep keeps painting "no
+            provider", and its mark stays, because no provider is above it to pass
+            the new name.
           </p>
         </>
       ),
@@ -389,11 +398,12 @@ export const contextLesson: Lesson = {
       explanation: (
         <>
           <p>
-            Middle receives <code>artist</code> and passes it to Deep. Swap the artist
-            and Middle's mark climbs, because the prop changed. The layer prints that
-            it is passing the artist through. Change appointments booked with the same artist and
-            Middle skips, so that line does not appear. The prop is stable, so{" "}
-            <code>memo</code> holds.
+            Middle receives <code>artist</code> and passes it to Deep.{" "}
+            <code>memo</code> takes a component and skips rendering when its props
+            match the last render. Swap the artist and Middle's mark climbs, because
+            the prop changed. The layer prints that it is passing the artist through.
+            Change appointments booked with the same artist and Middle skips, so that
+            line does not appear. The prop is stable, so <code>memo</code> holds.
           </p>
           <p>
             Prop drilling is how a value moves when the middle components are supposed

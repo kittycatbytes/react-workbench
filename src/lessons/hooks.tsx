@@ -71,39 +71,55 @@ function TwoLamps() {
   );
 }
 
-function ConditionalHooks({ extra, repaired }: { extra: boolean; repaired: boolean }) {
-  if (!repaired && extra) {
-    // oxlint-disable-next-line react/rules-of-hooks -- the extra call is the failure this scenario shows
-    useState(0);
+function BrokenCounter({ enabled }: { enabled: boolean }) {
+  // Always keep one hook, then add count only when enabled. That is a real
+  // "I do not need this state yet" mistake, and it changes the hook list length.
+  const [label] = useState("Count");
+  if (!enabled) {
+    return <p className="hint">Counting is off. Enable it to start a counter.</p>;
   }
+  // oxlint-disable-next-line react/rules-of-hooks -- conditional useState is the failure this scenario shows
   const [count, setCount] = useState(0);
   return (
     <button type="button" onClick={() => setCount((value) => value + 1)}>
-      Legal hook count: {count}
+      {label}: {count}
+    </button>
+  );
+}
+
+function FixedCounter({ enabled }: { enabled: boolean }) {
+  const [label] = useState("Count");
+  const [count, setCount] = useState(0);
+  if (!enabled) {
+    return <p className="hint">Counting is off. Enable it, then press count.</p>;
+  }
+  return (
+    <button type="button" onClick={() => setCount((value) => value + 1)}>
+      {label}: {count}
     </button>
   );
 }
 
 function BrokenHooks({ repaired }: { repaired: boolean }) {
-  const [extra, setExtra] = useState(false);
+  const [enabled, setEnabled] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   return (
     <div className="widget stack">
-      <button type="button" onClick={() => setExtra(true)} disabled={extra}>
-        {repaired ? "Set the extra flag" : "Call an extra hook"}
+      <button type="button" onClick={() => setEnabled(true)} disabled={enabled}>
+        Enable counting
       </button>
-      {repaired && extra ? (
-        <p className="hint">The flag is state from the first render. The hook list did not change.</p>
+      {repaired && enabled ? (
+        <p className="hint">useState already ran. Enabling only changes what you see.</p>
       ) : null}
       <CatchBoundary
         resetKey={String(resetKey)}
         title="Rules of hooks"
         onReset={() => {
-          setExtra(false);
+          setEnabled(false);
           setResetKey((value) => value + 1);
         }}
       >
-        <ConditionalHooks extra={extra} repaired={repaired} />
+        {repaired ? <FixedCounter enabled={enabled} /> : <BrokenCounter enabled={enabled} />}
       </CatchBoundary>
     </div>
   );
@@ -154,44 +170,54 @@ const twoCode = sample`
 `;
 
 const brokenCode = sample`
-  function BrokenHooks() {
-    const [extra, setExtra] = useState(false);
+  function Panel() {
+    const [enabled, setEnabled] = useState(false);
     return (
       <>
-        <button onClick={() => setExtra(true)}>Call an extra hook</button>
-        <ConditionalHooks extra={extra} />
+        <button onClick={() => setEnabled(true)}>Enable counting</button>
+        <Counter enabled={enabled} />
       </>
     );
   }
 
-  function ConditionalHooks({ extra }) {
-    if (extra) {
-      useState(0);
+  function Counter({ enabled }) {
+    const [label] = useState("Count");
+    if (!enabled) {
+      return <p>Counting is off. Enable it to start a counter.</p>;
     }
-    const [count, setCount] = useState(0);
+    const [count, setCount] = useState(0); /*focus*/
     return (
       <button onClick={() => setCount((value) => value + 1)}>
-        Legal hook count: {count}
+        {label}: {count}
       </button>
     );
   }
 `;
 
 const hooksFixed = sample`
-  function ConditionalHooks() {
-    const [extra, setExtra] = useState(false); /*focus*/
-    const [count, setCount] = useState(0);
+  function Panel() {
+    const [enabled, setEnabled] = useState(false);
     return (
       <>
-        <button onClick={() => setExtra(true)}>Set the extra flag</button>
-        <button onClick={() => setCount((value) => value + 1)}>
-          Legal hook count: {count}
-        </button>
+        <button onClick={() => setEnabled(true)}>Enable counting</button>
+        <Counter enabled={enabled} />
       </>
     );
   }
-`;
 
+  function Counter({ enabled }) {
+    const [label] = useState("Count");
+    const [count, setCount] = useState(0); /*focus*/
+    if (!enabled) {
+      return <p>Counting is off. Enable it, then press count.</p>;
+    }
+    return (
+      <button onClick={() => setCount((value) => value + 1)}>
+        {label}: {count}
+      </button>
+    );
+  }
+`;
 export function HooksDemo({ scenarioId, repaired }: DemoProps) {
   if (scenarioId === "two") return <TwoLamps />;
   if (scenarioId === "conditional") return <BrokenHooks repaired={repaired} />;
@@ -222,9 +248,21 @@ export const hooksLesson: Lesson = {
             at the top, on every render, in the same order.
           </p>
           <p>
-            The seconds hook owns its interval. Turning the lamp off changes{" "}
-            <code>active</code>, the effect cleans up, and the interval stops. The
-            count stays where it was. Turn the lamp on and the count continues.
+            <code>useState</code> takes the initial value and returns the value for
+            this render plus a setter. <code>useToggle</code> passes{" "}
+            <code>initial</code> in. <code>useCallback</code> takes the toggle
+            function and a list of the values that function reads from this render.
+            The list is empty, because the toggle only calls <code>setOn</code>,
+            which does not change, so the function handed back stays the same.
+          </p>
+          <p>
+            <code>useEffect</code> takes a function that runs after paint, and a list
+            of the values that function reads. The function may return a cleanup.
+            React runs that cleanup before the effect runs again.{" "}
+            <code>useSeconds</code> lists <code>active</code>. Turning the lamp off
+            changes <code>active</code>, the effect cleans up, and the interval
+            stops. The count stays where it was. Turn the lamp on and the count
+            continues.
           </p>
         </>
       ),
@@ -253,24 +291,29 @@ export const hooksLesson: Lesson = {
     {
       id: "conditional",
       label: "A conditional hook",
-      tease: "Calling useState inside an if changes the hook list and React throws.",
-      tryThis: "Press Call an extra hook. Then reset the boundary.",
+      tease: "Putting useState after \"only when enabled\" changes the hook list and React throws.",
+      tryThis: "Press Enable counting. Then reset the boundary.",
       code: brokenCode.text,
-      focus: [2, 3, 4],
+      focus: brokenCode.focus,
       explanation: (
         <>
           <p>
-            Hooks are stored as a list on the component, in call order. The first
-            render, with the extra hook off, calls <code>useState</code> once. Turn
-            the extra hook on and this component calls <code>useState</code> twice.
-            React compares the list to the previous render, sees a different length,
-            and throws.
+            The author always keeps a label in state, then only creates the count after
+            counting is on. That feels thrifty. It is not how hooks work.
           </p>
           <p>
-            The boundary around the button catches that throw, so the rest of the
-            workbench stays up. Reset boundary mounts a fresh component with a legal
-            hook list. The same throw happens for a hook inside a loop, or after a
-            conditional return.
+            <code>useState</code> takes the initial value and returns the value for
+            this render plus a setter. Hooks are a list on the component, in call
+            order. The first render calls one <code>useState</code> and returns early.
+            Enable counting and the next render calls a second <code>useState</code>.
+            React compares the lists, sees a different length, and throws. The copper{" "}
+            <code>Rules of hooks</code> box on the stage is that throw.
+          </p>
+          <p>
+            The boundary catches it so the workbench stays up. Reset boundary mounts a
+            fresh component with a legal hook list. The same throw happens for a hook
+            inside a loop, or after a conditional return that skips hooks you already
+            started calling.
           </p>
           <p>Call hooks at the top, every render, in the same order.</p>
         </>
@@ -278,18 +321,19 @@ export const hooksLesson: Lesson = {
       repair: {
         code: hooksFixed.text,
         focus: hooksFixed.focus,
-        tryThis: "Press Set the extra flag, then press the count button.",
+        tryThis: "Press Enable counting, then press the count button.",
         explanation: (
           <>
             <p>
-              Both <code>useState</code> calls sit at the top and run on every render.
-              The button sets <code>extra</code>. It does not add a hook. The list
+              <code>useState</code> takes the initial value and returns the value for
+              this render plus a setter. Both calls run on every render, before the
+              early return. Enable counting only changes what you see. The hook list
               React stored on the first render is the list on the next one.
             </p>
             <p>
-              Press the count button after the flag. It still increments. The broken
-              version called a new <code>useState</code> inside the <code>if</code>,
-              and React threw because the list changed length.
+              Press count after you enable it. The number moves. The broken version added
+              the count hook only after counting was on, and React threw because the list
+              changed length.
             </p>
           </>
         ),

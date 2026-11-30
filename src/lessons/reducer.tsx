@@ -507,10 +507,13 @@ export const reducerLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The reducer pushes into <code>state.items</code> and returns{" "}
+            <code>useReducer</code> takes a reducer and the initial state, and
+            returns the current state plus <code>dispatch</code>. The reducer is{" "}
+            <code>(state, action) =&gt; nextState</code>. <code>dispatch</code> takes
+            the action. This reducer pushes into <code>state.items</code> and returns{" "}
             <code>state</code>. Same reference. React compares the return value to the
-            previous state with <JsApi name="Object.is" n={1} /> and skips the render. The list
-            on screen stays as it was.
+            previous state with <JsApi name="Object.is" n={1} /> and skips the render.
+            The list on screen stays as it was.
           </p>
           <p>
             The input is cleared by writing to the DOM node, not by setting state, so
@@ -528,11 +531,13 @@ export const reducerLesson: Lesson = {
         explanation: (
           <>
             <p>
-              <code>useReducer</code> returns the current state and <code>dispatch</code>.
-              The reducer is a function from <code>(state, action)</code> to the next
-              state. Add a track, toggle one, clear the finished ones. Each click calls{" "}
-              <code>dispatch</code>, the reducer returns a new object, and React renders
-              that object.
+              <code>useReducer</code> takes a reducer and the initial state, and
+              returns the current state plus <code>dispatch</code>. The reducer is a
+              function from <code>(state, action)</code> to the next state, and it
+              has to return a new object when the state changes.{" "}
+              <code>dispatch</code> takes the action. Add a track, toggle one, clear
+              the finished ones. Each click calls <code>dispatch</code>, the reducer
+              returns a new object, and React renders that object.
             </p>
             <p>
               Nothing else writes to the list. The event handlers only dispatch. That is
@@ -557,10 +562,11 @@ export const reducerLesson: Lesson = {
       explanation: (
         <>
           <p>
-            This scenario wraps the playlist in <code>StrictMode</code>. In
-            development, React calls the reducer twice for a dispatch and keeps one
-            result. The list grows by one track, because the reducer returns a new
-            list from the previous state and React discards the extra call.
+            <code>StrictMode</code> takes the children to check. This scenario wraps
+            the playlist in it. In development, React calls the reducer twice for a
+            dispatch and keeps one result. The list grows by one track, because the
+            reducer returns a new list from the previous state and React discards the
+            extra call.
           </p>
           <p>
             The external array is not state. Both calls push to it, so one Add writes

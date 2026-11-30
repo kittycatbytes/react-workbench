@@ -220,18 +220,21 @@ export const splitLesson: Lesson = {
       explanation: (
         <>
           <p>
-            <code>lazy</code> takes a function that returns <JsApi name="import()" n={1} />. Vite
-            emits that module as its own file, so the chart is not in the first
-            download. The loader also waits 700ms, so the fallback has time to paint
-            on a local machine. A real module would skip that timer. The wait you
-            would keep is the download itself.
+            <code>lazy</code> takes a function that must return a promise of a module,
+            the same shape <JsApi name="import()" n={1} /> returns, with the component
+            as the default export. Vite emits that module as its own file, so the
+            chart is not in the first download. The loader also waits 700ms, so the
+            fallback has time to paint on a local machine. A real module would skip
+            that timer. The wait you would keep is the download itself.
           </p>
           <p>
-            Rendering <code>LazyChart</code> starts the load. While that promise is
-            pending, the nearest <code>Suspense</code> paints "Loading chunk..."
-            instead of the chart. Unload and load again. The second time the chart
-            appears immediately, because <code>lazy</code> remembers the module it
-            already loaded.
+            <code>Suspense</code> takes <code>fallback</code>, the UI to paint while
+            a child is waiting, and the children that may wait. Rendering{" "}
+            <code>LazyChart</code> starts the load. While that promise is pending,
+            the nearest <code>Suspense</code> paints "Loading chunk..." instead of
+            the chart. Unload and load again. The second time the chart appears
+            immediately, because <code>lazy</code> remembers the module it already
+            loaded.
           </p>
         </>
       ),
@@ -246,9 +249,12 @@ export const splitLesson: Lesson = {
       explanation: (
         <>
           <p>
-            The chart is a static import. It ships with this lesson, and this version
-            does not suspend. Load it and it appears on the same render. Nothing here
-            for <code>Suspense</code> to catch.
+            <code>lazy</code> takes a function that returns a promise of a module, and{" "}
+            <code>Suspense</code> takes <code>fallback</code> for the time that
+            promise is still pending. The chart here is a static import. It ships
+            with this lesson, and this version does not suspend. Load it and it
+            appears on the same render. Nothing here for <code>Suspense</code> to
+            catch.
           </p>
           <p>
             Reach for <code>lazy</code> when the module is heavy or rarely opened. A
@@ -268,10 +274,12 @@ export const splitLesson: Lesson = {
       explanation: (
         <>
           <p>
-            Load chart builds a new <code>lazy()</code> and renders it with no{" "}
-            <code>Suspense</code> above it. The loader still waits 700ms. React does
-            not invent a fallback. The hint stays on screen until the module is ready,
-            then the chart replaces it.
+            Load chart builds a new <code>lazy()</code>, a function that takes a
+            loader and returns a component, and renders it with no{" "}
+            <code>Suspense</code> above it. <code>Suspense</code> is the component
+            that takes <code>fallback</code> and paints it while a child is waiting.
+            The loader still waits 700ms. React does not invent a fallback. The hint
+            stays on screen until the module is ready, then the chart replaces it.
           </p>
           <p>
             The error boundary stays quiet. Waiting is not a throw. A rejected import,
@@ -292,8 +300,11 @@ export const splitLesson: Lesson = {
       explanation: (
         <>
           <p>
-            This <code>lazy</code> loader rejects. A failed import is an error, so{" "}
-            <code>Suspense</code> does not handle it. The error boundary does.
+            <code>lazy</code> takes a function that returns a promise of a module.
+            This loader's promise rejects. <code>Suspense</code> takes{" "}
+            <code>fallback</code> and paints it while a child's promise is still
+            pending. A rejected import is an error, so <code>Suspense</code> does
+            not handle it. The error boundary does.
           </p>
           <p>
             <code>lazy</code> remembers the rejected promise. Resetting the same
