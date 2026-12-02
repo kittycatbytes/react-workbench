@@ -129,6 +129,146 @@ function StaleCapture({ repaired }: { repaired: boolean }) {
   );
 }
 
+const SERVICES = [
+  { id: "edge", name: "Edge", delay: 250 },
+  { id: "stats", name: "Stats", delay: 1200 },
+  { id: "lab", name: "Lab", delay: 250 },
+];
+
+function DetailRace({ repaired }: { repaired: boolean }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState("nobody");
+  const pending = useRef<number[]>([]);
+
+  useEffect(() => {
+    const ids = pending.current;
+    return () => {
+      for (const id of ids) window.clearTimeout(id);
+    };
+  }, []);
+
+  useEffect(() => {
+    const service = SERVICES.find((item) => item.id === selectedId);
+    if (!service) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      if (controller.signal.aborted) return;
+      setDetail(service.name);
+    }, service.delay);
+    pending.current.push(timer);
+    if (!repaired) return;
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [selectedId, repaired]);
+
+  const highlighted = SERVICES.find((item) => item.id === selectedId)?.name ?? "nobody";
+  const late = detail !== "nobody" && detail !== highlighted;
+
+  return (
+    <div className="widget stack">
+      <div className="row">
+        {SERVICES.map((service) => (
+          <button
+            key={service.id}
+            type="button"
+            className={service.id === selectedId ? undefined : "ghost"}
+            aria-pressed={service.id === selectedId}
+            onClick={() => setSelectedId(service.id)}
+          >
+            {service.name}
+          </button>
+        ))}
+      </div>
+      <p className="readout">
+        Highlighted <strong data-testid="picked">{highlighted}</strong>
+      </p>
+      <p className={late ? "toll" : "readout"}>
+        Detail arrived for <strong data-testid="arrived">{detail}</strong>
+      </p>
+      <p className="hint">
+        {repaired
+          ? "Cleanup drops the previous request, so the highlighted service keeps the detail."
+          : "A slow Stats response can still paint after you have moved on."}
+      </p>
+    </div>
+  );
+}
+
+function HeartbeatReadout({
+  count,
+  lastSent,
+  stuck,
+  hint,
+}: {
+  count: number;
+  lastSent: number;
+  stuck: boolean;
+  hint: string;
+}) {
+  return (
+    <div className="widget stack">
+      <p className="readout">
+        On screen <strong data-testid="live">{count}</strong>
+      </p>
+      <p className={stuck ? "toll" : "readout"}>
+        Last heartbeat <strong data-testid="sent">{lastSent}</strong>
+      </p>
+      <p className="hint">{hint}</p>
+    </div>
+  );
+}
+
+function StaleHeartbeat() {
+  const [count, setCount] = useState(0);
+  const [lastSent, setLastSent] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setLastSent(count);
+      setCount((current) => current + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <HeartbeatReadout
+      count={count}
+      lastSent={lastSent}
+      stuck={count > 0 && lastSent === 0}
+      hint="The interval started once and still reads the first count."
+    />
+  );
+}
+
+function RefHeartbeat() {
+  const [count, setCount] = useState(0);
+  const [lastSent, setLastSent] = useState(0);
+  const countRef = useRef(0);
+
+  useEffect(() => {
+    countRef.current = count;
+  }, [count]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setLastSent(countRef.current);
+      setCount((current) => current + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <HeartbeatReadout
+      count={count}
+      lastSent={lastSent}
+      stuck={false}
+      hint="The interval reads the ref, so the heartbeat follows the number on screen."
+    />
+  );
+}
+
 function LeakyTicker({
   onLog,
   repaired,
@@ -596,9 +736,111 @@ const leakFixed = sample`
   }
 `;
 
+const raceCode = sample`
+  function DetailRace() {
+    const [selectedId, setSelectedId] = useState(null);
+    const [detail, setDetail] = useState("nobody");
+    useEffect(() => {
+      if (selectedId === null) return;
+      const delay = selectedId === "stats" ? 1200 : 250;
+      setTimeout(() => { /*focus*/
+        setDetail(selectedId); /*focus*/
+      }, delay);
+    }, [selectedId]);
+    return (
+      <>
+        <button onClick={() => setSelectedId("edge")}>Edge</button>
+        <button onClick={() => setSelectedId("stats")}>Stats</button>
+        <button onClick={() => setSelectedId("lab")}>Lab</button>
+        <p>Highlighted {selectedId ?? "nobody"}</p>
+        <p>Detail arrived for {detail}</p>
+        <p>A slow Stats response can still paint after you have moved on.</p>
+      </>
+    );
+  }
+`;
+
+const raceFixed = sample`
+  function DetailRace() {
+    const [selectedId, setSelectedId] = useState(null);
+    const [detail, setDetail] = useState("nobody");
+    useEffect(() => {
+      if (selectedId === null) return;
+      const delay = selectedId === "stats" ? 1200 : 250;
+      const controller = new AbortController(); /*focus*/
+      const timer = setTimeout(() => {
+        if (controller.signal.aborted) return;
+        setDetail(selectedId);
+      }, delay);
+      return () => { /*focus*/
+        controller.abort();
+        clearTimeout(timer);
+      };
+    }, [selectedId]);
+    return (
+      <>
+        <button onClick={() => setSelectedId("edge")}>Edge</button>
+        <button onClick={() => setSelectedId("stats")}>Stats</button>
+        <button onClick={() => setSelectedId("lab")}>Lab</button>
+        <p>Highlighted {selectedId ?? "nobody"}</p>
+        <p>Detail arrived for {detail}</p>
+        <p>Cleanup drops the previous request, so the highlighted service keeps the detail.</p>
+      </>
+    );
+  }
+`;
+
+const heartbeatCode = sample`
+  function Heartbeat() {
+    const [count, setCount] = useState(0);
+    const [lastSent, setLastSent] = useState(0);
+    useEffect(() => {
+      const id = setInterval(() => {
+        setLastSent(count); /*focus*/
+        setCount((current) => current + 1);
+      }, 1000);
+      return () => clearInterval(id);
+    }, []); /*focus*/
+    return (
+      <>
+        <p>On screen {count}</p>
+        <p>Last heartbeat {lastSent}</p>
+        <p>The interval started once and still reads the first count.</p>
+      </>
+    );
+  }
+`;
+
+const heartbeatFixed = sample`
+  function Heartbeat() {
+    const [count, setCount] = useState(0);
+    const [lastSent, setLastSent] = useState(0);
+    const countRef = useRef(0); /*focus*/
+    useEffect(() => {
+      countRef.current = count;
+    }, [count]);
+    useEffect(() => {
+      const id = setInterval(() => {
+        setLastSent(countRef.current); /*focus*/
+        setCount((current) => current + 1);
+      }, 1000);
+      return () => clearInterval(id);
+    }, []);
+    return (
+      <>
+        <p>On screen {count}</p>
+        <p>Last heartbeat {lastSent}</p>
+        <p>The interval reads the ref, so the heartbeat follows the number on screen.</p>
+      </>
+    );
+  }
+`;
+
 export function EffectsDemo({ scenarioId, repaired }: DemoProps) {
+  if (scenarioId === "race") return <DetailRace repaired={repaired} />;
   if (scenarioId === "class") return <ClassScene />;
   if (scenarioId === "stale") return <StaleCapture repaired={repaired} />;
+  if (scenarioId === "heartbeat") return repaired ? <RefHeartbeat /> : <StaleHeartbeat />;
   if (scenarioId === "leak") return <LeakScene repaired={repaired} />;
   if (scenarioId === "strict") return <StrictScene repaired={repaired} />;
   if (scenarioId === "layout") return <Thread layout />;
@@ -643,6 +885,59 @@ export const effectsLesson: Lesson = {
           </p>
         </>
       ),
+    },
+    {
+      id: "race",
+      label: "A slow response loses",
+      tease: "Stats is slow. The service you highlight last has to keep the detail.",
+      tryThis: "Press Edge, then Stats, then Edge again, quickly. Wait. Stats still arrives.",
+      code: raceCode.text,
+      focus: raceCode.focus,
+      explanation: (
+        <>
+          <p>
+            <code>useEffect</code> takes a function that runs after paint, and a list
+            of the values from this render that the function reads. This list is the
+            highlighted id, so choosing another service runs the function again. Edge
+            and Lab answer in a quarter of a second. Stats waits longer. The function
+            starts that wait and returns nothing.
+          </p>
+          <p>
+            Press Edge, then Stats, then Edge again. The highlight moves on the click.
+            Edge's detail arrives, and then the Stats wait from the middle click
+            finishes and paints over it. The row you are on and the detail on screen
+            are no longer the same service.
+          </p>
+          <p>
+            The cleanup in the first scenario runs when the ticker unmounts. React
+            also runs a cleanup before the effect runs again. This effect has no
+            cleanup, so the previous wait survives the next highlight.
+          </p>
+        </>
+      ),
+      repair: {
+        code: raceFixed.text,
+        focus: raceFixed.focus,
+        tryThis: "Press Edge, then Stats, then Edge again. The detail stays on Edge.",
+        explanation: (
+          <>
+            <p>
+              The effect still starts a wait for the highlighted service. It returns
+              a cleanup. React runs that cleanup before the effect for the next id,
+              which is the moment the previous response goes stale. The cleanup
+              aborts the controller and clears the timer. A response that lands in
+              that gap sees the abort and returns without painting.
+            </p>
+            <p>
+              Press Edge, then Stats, then Edge again. Stats never arrives. The
+              detail that stays is Edge, the service still highlighted.{" "}
+              <code>AbortController</code> is that same cleanup when the wait is a
+              real fetch: the signal is how the request itself stops. Here the timer
+              is the request.
+            </p>
+          </>
+        ),
+      },
     },
     {
       id: "class",
@@ -718,6 +1013,54 @@ export const effectsLesson: Lesson = {
               The empty list was the bug. It promised the effect did not read anything
               that changes, and then it read <code>count</code>. Listing the value you
               read is the fix.
+            </p>
+          </>
+        ),
+      },
+    },
+    {
+      id: "heartbeat",
+      label: "A timer started once",
+      tease: "The interval keeps running. It has to report the count on screen, not the count from the first render.",
+      tryThis: "Wait. The number on screen climbs. The heartbeat stays at 0.",
+      code: heartbeatCode.text,
+      focus: heartbeatCode.focus,
+      explanation: (
+        <>
+          <p>
+            <code>useEffect</code> takes a function that runs after paint, and a list
+            of the values from this render that the function reads. An empty list
+            means React runs the function once. This one starts an interval. The
+            interval closes over <code>count</code> from that first render, which is
+            0. The number on screen uses a functional update, so it keeps climbing.
+            The heartbeat writes the closed-over 0.
+          </p>
+          <p>
+            Putting <code>count</code> in the list would make the effect see the new
+            value. It would also clear the interval and start another one on every
+            tick, so the timer would reset every second. That is the same bug in a
+            different costume. The interval has to stay running, and it has to read
+            a value that is allowed to change without being a dependency of this
+            effect.
+          </p>
+        </>
+      ),
+      repair: {
+        code: heartbeatFixed.text,
+        focus: heartbeatFixed.focus,
+        tryThis: "Wait. The heartbeat follows the number on screen, one tick behind.",
+        explanation: (
+          <>
+            <p>
+              <code>countRef</code> is a box the first interval is allowed to open.
+              A second effect writes <code>countRef.current</code> after each commit,
+              so the ref matches the count on screen. The interval reads the ref
+              when it fires. Its list stays empty, so React does not tear it down.
+            </p>
+            <p>
+              The heartbeat trails the screen by one tick. The interval reads the
+              ref, then asks for the next count, and the ref updates after that
+              render. A stale closure would have left the heartbeat at 0.
             </p>
           </>
         ),

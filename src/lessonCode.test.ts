@@ -14,8 +14,10 @@ const keeps: Record<string, Record<string, { broken: string[]; fixed?: string[] 
   },
   effects: {
     cleanup: { broken: ["useEffect"] },
+    race: { broken: ["setTimeout("], fixed: ["AbortController", "clearTimeout"] },
     class: { broken: ["componentDidMount", "componentDidUpdate", "componentWillUnmount"] },
     stale: { broken: ["useEffect"], fixed: ["useEffect"] },
+    heartbeat: { broken: ["setLastSent(count)", "}, [])"], fixed: ["useRef", "countRef.current"] },
     leak: { broken: ["useEffect"], fixed: ["useEffect"] },
     strict: { broken: ["StrictMode"], fixed: ["StrictMode"] },
     layout: { broken: ["useLayoutEffect"] },
